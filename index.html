@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>TSURE Inspection - Toyota Fort Motors</title>
+<style>
+:root{--red:#d71920;--ink:#161616;--muted:#667085;--line:#d8dde3;--soft:#f6f7f9;--ok:#198754;--warn:#777;--major:#d71920;--p:#d71920;--b:#555;--x:#111;--rep:#8a8a8a;--repl:#d71920}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f3f4f6}
+header{background:#151515;color:#fff;padding:14px 18px;position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;justify-content:space-between}
+header h1{font-size:20px;margin:0}.sub{font-size:12px;color:#d6d6d6}
+main{max-width:1480px;margin:auto;padding:14px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.card-h{background:#222;color:#fff;padding:11px 14px;font-weight:800;display:flex;justify-content:space-between;align-items:center}.card-b{padding:14px}
+.grid{display:grid;gap:10px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:block;font-size:12px;font-weight:700;margin:0 0 5px}input,select,textarea{width:100%;min-height:42px;border:1px solid #cbd2d9;border-radius:8px;padding:9px 10px;font-size:16px;background:#fff}textarea{min-height:76px}.locked-field{background:#f0f0f0;color:#333;font-weight:700;cursor:not-allowed}
+.score-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.score{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;background:#fafafa}.score strong{display:block;font-size:24px;color:#d71920}.score span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:800;cursor:pointer;min-height:42px}.btn-red{background:var(--red);color:#fff}.btn-dark{background:#222;color:#fff}.btn-light{background:#eef1f4;color:#222}.btn-ok{background:#e9f7ef;color:#116b3a}
+.group{border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}.group-title{padding:9px 12px;background:#f0f2f4;font-weight:900;font-size:13px;display:flex;justify-content:space-between}.item{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(0,3fr) minmax(120px,.9fr);gap:10px;padding:10px;border-top:1px solid #edf0f2;align-items:center}.item:first-child{border-top:0}.item-name{font-weight:700;font-size:13px}.item-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.marks{display:flex;gap:5px;flex-wrap:wrap}.mark{border:1px solid #d4d7dc;background:#fff;border-radius:7px;padding:6px 8px;font-weight:800;font-size:12px;cursor:pointer}.mark.active{color:#fff}.mark.ok.active{background:#198754;border-color:#198754;color:#fff}.mark.p.active{background:#d71920;border-color:#d71920;color:#fff}.mark.b.active{background:#d71920;border-color:#d71920;color:#fff}.mark.x.active{background:#d71920;border-color:#d71920;color:#fff}.mark.rep.active{background:#d71920;border-color:#d71920;color:#fff}.mark.repl.active{background:#d71920;border-color:#d71920;color:#fff}.mark.minor.active{background:var(--warn);border-color:var(--warn);color:#281800}.mark.major.active{background:#d71920;border-color:#d71920;color:#fff}.mark.na.active{background:#d71920;border-color:#d71920;color:#fff}.selected{font-size:12px;font-weight:800;min-height:34px;display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap;visibility:visible!important;opacity:1!important}.item{min-height:58px}.marks{visibility:visible!important;opacity:1!important}.pill{padding:4px 7px;border-radius:999px;color:#fff}.pill.p{background:#d71920;color:#fff}.pill.b{background:#d71920}.pill.x{background:#d71920}.pill.rep{background:#d71920}.pill.repl{background:#d71920}.pill.minor{background:#d71920;color:#fff}.pill.major{background:#d71920}.pill.na{background:#d71920}.oktxt{color:#198754;font-weight:900}
+.specials{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.flag{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;align-items:center;gap:8px;background:#fff}.flag input{width:20px;min-height:20px}
+.photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.photo{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fafafa}.preview{height:140px;border:1px dashed #bbb;margin-top:8px;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#777;font-size:12px}.preview img{width:100%;height:100%;object-fit:cover}
+.note{font-size:12px;color:var(--muted);line-height:1.45}
+.sticky-actions{position:sticky;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;justify-content:flex-end;z-index:15}
+#printReport{display:none}
+@media(max-width:900px){.g4,.g3,.g2,.score-row,.specials,.photo-grid{grid-template-columns:1fr 1fr}.item{grid-template-columns:1fr}.selected{justify-content:flex-start}header{position:static}}
+@media(max-width:520px){main{padding:8px}.g4,.g3,.g2,.score-row,.specials,.photo-grid{grid-template-columns:1fr}.card-b{padding:10px}.mark{padding:8px 9px}.item{padding:9px}.toolbar .btn{flex:1}}
+
+  /* V15 PDF - restored V7 visual language */
+  .v7-sheet{width:194mm;height:281mm;margin:0 auto;background:#fff;position:relative;overflow:hidden;break-after:page;page-break-after:always;padding:0}
+  .v7-sheet:last-child{break-after:auto;page-break-after:auto}
+  .v7-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #222;padding-bottom:3mm;margin-bottom:3mm}
+  .v7-brand{font-size:18pt;font-weight:900}.v7-brand span{color:#d71920}
+  .v7-meta{font-size:7.2pt;text-align:right;color:#555;line-height:1.45}
+  .v7-title{font-size:10pt;font-weight:900;background:#222;color:#fff;padding:2mm 2.5mm;margin:2mm 0 1.6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .v7-kv{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7.2pt}
+  .v7-kv th,.v7-kv td{border:1px solid #c9cdd1;padding:1.5mm;vertical-align:top;overflow-wrap:anywhere}
+  .v7-kv th{background:#f0f2f4;width:17%;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .v7-summary-split{display:grid;grid-template-columns:1.15fr .85fr;gap:3mm;align-items:start}
+  .v7-score-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm;margin:2.4mm 0}
+  .v7-score{border:1px solid #c6cbd0;text-align:center;padding:2mm 1mm;font-size:6.8pt;background:#fafafa}
+  .v7-score b{display:block;font-size:15pt;color:#111;margin-bottom:.5mm}
+  .v7-score.final{border:2px solid #d71920;background:#fff7f7}.v7-score.final b{color:#d71920}
+  .v7-final{border:2px solid #222;text-align:center;padding:4mm;margin:0}
+  .v7-final .lab{font-size:8pt;font-weight:800;color:#555}.v7-final .big{font-size:27pt;color:#d71920;font-weight:900;margin:2mm 0 1mm}
+  .v7-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:6.7pt}
+  .v7-table th,.v7-table td{border:1px solid #c9cdd1;padding:1.15mm 1.25mm;vertical-align:top;word-break:break-word}
+  .v7-table th{background:#f0f2f4;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .v7-group td{background:#222!important;color:#fff!important;font-weight:900;font-size:6.6pt;padding:1.05mm 1.2mm}
+  .v7-status-ok{background:#eaf7ee!important;color:#146c35;font-weight:900}.v7-status-na{background:#ffe7e7!important;color:#b51218;font-weight:900}
+  .v7-status-p{background:#ffe7e7!important;color:#b51218;font-weight:900}
+  .v7-status-b{background:#ffe7e7!important;color:#b51218;font-weight:900}
+  .v7-status-x{background:#d71920!important;color:#fff;font-weight:900}
+  .v7-status-rep{background:#ffe7e7!important;color:#b51218;font-weight:900}
+  .v7-status-minor{background:#ffe7e7!important;color:#b51218;font-weight:900}
+  .v7-status-major{background:#d71920!important;color:#fff;font-weight:900}
+  .v7-two-col{display:grid;grid-template-columns:1fr 1fr;gap:2.2mm;align-items:start}
+  .v7-ext-table{font-size:5.45pt}
+  .v7-ext-table th,.v7-ext-table td{padding:.72mm .9mm;line-height:1.08}
+  .v7-ext-table .v7-group td{font-size:5.5pt;padding:.65mm .9mm}
+  .v7-note{font-size:6.3pt;color:#666;line-height:1.35;margin-top:1.5mm}
+  .v7-footer{position:absolute;bottom:0;left:0;right:0;border-top:1px solid #bbb;padding-top:1.4mm;font-size:6.3pt;color:#777;display:flex;justify-content:space-between}
+
+  .v7-sectionline{display:flex;justify-content:space-between;align-items:center;background:#222;color:#fff;padding:2mm 2.5mm;margin:2mm 0 1.6mm;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .v7-sectionline .main{font-size:10pt}.v7-sectionline .pg{font-size:6.8pt;font-weight:700;color:#ddd}
+  .v7-cont{font-size:6.2pt;color:#777;margin:-.6mm 0 1.3mm;font-style:italic}
+  .v7-table tr{break-inside:avoid;page-break-inside:avoid}
+  .v7-table thead{display:table-header-group}
+  .v7-table tbody{break-inside:auto}
+  .v7-sheet{break-inside:avoid;page-break-inside:avoid}
+
+  .v7-photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.v7-photo{border:1px solid #c9cdd1;padding:2mm}.v7-photo img{width:100%;height:105mm;object-fit:contain;background:#f7f7f7}.v7-photo .cap{text-align:center;font-size:8pt;font-weight:900;margin-top:1mm}.v7-photo-empty{height:105mm;display:flex;align-items:center;justify-content:center;background:#f7f7f7;color:#777;font-size:8pt}
+
+
+  .v17-summary-head{background:#111;color:#fff;padding:4mm 5mm;border-top:4px solid #d71920;margin-bottom:3mm;display:flex;justify-content:space-between;align-items:flex-end}
+  .v17-summary-head .title{font-size:16pt;font-weight:900;letter-spacing:.2px}
+  .v17-summary-head .title span{color:#d71920}
+  .v17-summary-head .meta{font-size:7pt;color:#ddd;text-align:right;line-height:1.5}
+  .v17-bars{margin:3mm 0 3.5mm}
+  .v17-bar-row{display:grid;grid-template-columns:32mm 1fr 16mm;gap:2.5mm;align-items:center;margin:2mm 0}
+  .v17-bar-label{font-size:7.5pt;font-weight:900}
+  .v17-bar-track{height:5.2mm;background:#eceff2;border-radius:999px;overflow:hidden;border:1px solid #d7dadd}
+  .v17-bar-fill{height:100%;background:#d71920;border-radius:999px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .v17-bar-val{text-align:right;font-size:9pt;font-weight:900}
+  .v17-overall{display:grid;grid-template-columns:1fr 48mm;gap:3mm;align-items:stretch;margin-top:3mm}
+  .v17-overall-box{border:1px solid #c9cdd1;padding:3mm;background:#fafafa}
+  .v17-overall-score{background:#111;color:#fff;border-left:5px solid #d71920;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4mm}
+  .v17-overall-score .n{font-size:28pt;font-weight:900;color:#fff}
+  .v17-overall-score .l{font-size:7pt;text-transform:uppercase;color:#ddd;margin-top:1mm}
+
+
+.v7-disclaimer{margin-top:3mm;border:1px solid #c8c8c8;border-left:4px solid #d71920;background:#f5f5f5;padding:3mm;font-size:5.7pt;line-height:1.42;color:#333;text-align:justify}
+.v7-disclaimer b{color:#111}
+.v7-frame-alert{margin:2.5mm 0;border:2px solid #d71920;background:#fff0f0;color:#b51218;padding:2.5mm 3mm;font-size:8pt;font-weight:900}
+
+
+.v7-summary-frame-alert{margin:3mm 0 2mm;border:2px solid #d71920;background:#fff0f0;color:#b51218;padding:3mm;font-size:8.5pt;font-weight:900;line-height:1.35}
+
+@media print{
+ body{background:#fff}header,main,.sticky-actions{display:none!important}#printReport{display:block!important;width:194mm;margin:0 auto}
+ @page{size:A4;margin:8mm}
+ .pdf-page{page-break-after:always;min-height:270mm;font-family:Arial,sans-serif;font-size:8.5pt;color:#111}
+ .pdf-page:last-child{page-break-after:auto}.pdf-title{background:#1f1f1f;color:#fff;font-size:13pt;font-weight:900;padding:3mm;margin:0 0 3mm}
+ .pdf-subtitle{font-weight:900;font-size:10pt;margin:3mm 0 1.5mm}.pdf-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+ .pdf-kv{border:1px solid #cfd3d7;padding:2mm;min-height:10mm}.pdf-kv b{display:block;font-size:7pt;color:#555;text-transform:uppercase}.pdf-kv span{font-size:9pt;font-weight:700}
+ .pdf-score-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:2mm;margin:3mm 0}.pdf-score{border:1px solid #cfd3d7;padding:3mm;text-align:center}.pdf-score b{display:block;font-size:16pt}.pdf-score span{font-size:7pt;text-transform:uppercase;color:#666}
+ .issue{border:1px solid #d9dde1;border-left-width:4px;padding:2.2mm;margin:1.5mm 0;break-inside:avoid}.issue.p{border-left-color:#e0a500;background:#fffaf0}.issue.b{border-left-color:#f97316;background:#fff6ef}.issue.x{border-left-color:#7c3aed;background:#faf5ff}.issue.rep{border-left-color:#0b67c2;background:#f1f7ff}.issue.repl,.issue.major{border-left-color:#b91c1c;background:#fff1f1}.issue.minor{border-left-color:#d97706;background:#fff8e8}.issue.frame{border-left-color:#b91c1c;background:#fff1f1}.issue .name{font-weight:900}.issue .tags{margin-top:1mm;font-weight:800}.pdf-photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.pdf-photo{border:1px solid #ccd1d5;padding:2mm;break-inside:avoid}.pdf-photo img{width:100%;height:105mm;object-fit:contain;background:#f7f7f7}.pdf-photo .cap{text-align:center;font-weight:900;margin-top:1mm}.empty-photo{height:105mm;display:flex;align-items:center;justify-content:center;background:#f7f7f7;color:#777}
+}
+.req-missing{border-color:#d71920!important;box-shadow:0 0 0 2px rgba(215,25,32,.08)}
+.required-note{font-size:12px;color:#d71920;font-weight:800;margin-top:8px}
+
+.sealant-box{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fafafa}.sealant-title{font-size:15px;font-weight:900;margin-bottom:4px}.sealant-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.sealant-item{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fff}.sealant-name{font-size:12px;font-weight:900;margin-bottom:7px}.sealant-actions{display:flex;gap:5px;flex-wrap:wrap}.sealant-btn{border:1px solid #d4d7dc;background:#fff;border-radius:7px;padding:7px 9px;font-size:11px;font-weight:800;cursor:pointer}.sealant-btn.active.ok{background:#198754;border-color:#198754;color:#fff}.sealant-btn.active.issue{background:#d71920;border-color:#d71920;color:#fff}
+.other-photo-box{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.other-photo-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.other-photo-row{display:grid;grid-template-columns:1.1fr 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px;background:#fafafa}.other-photo-row input[type=file]{font-size:12px}.other-photo-preview{grid-column:1/-1;height:110px;border:1px dashed #bbb;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#777}.other-photo-preview img{width:100%;height:100%;object-fit:contain}.remove-photo{background:#222;color:#fff;border:0;border-radius:7px;padding:9px 11px;font-weight:800;cursor:pointer}
+.field-hint{font-size:10px;color:#777;margin-top:3px}.invalid-field{border-color:#d71920!important;box-shadow:0 0 0 2px rgba(215,25,32,.08)}
+/* upgraded summary */
+.v24-hero{background:#111;color:#fff;border-top:5px solid #d71920;padding:5mm;margin-bottom:3mm;display:grid;grid-template-columns:1fr 52mm;gap:4mm;align-items:center}.v24-brand{font-size:18pt;font-weight:900}.v24-brand span{color:#d71920}.v24-car{font-size:11pt;font-weight:800;margin-top:2mm}.v24-meta{font-size:7pt;color:#ccc;margin-top:2mm;line-height:1.5}.v24-score{border:2px solid #d71920;background:#fff;color:#111;text-align:center;padding:4mm}.v24-score .n{font-size:30pt;font-weight:900;color:#d71920;line-height:1}.v24-score .l{font-size:7pt;text-transform:uppercase;font-weight:900;margin-top:1.5mm}.v24-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5mm;margin:2.5mm 0}.v24-mini{background:#f1f2f4;border-left:3px solid #d71920;padding:2mm}.v24-mini b{display:block;font-size:13pt}.v24-mini span{font-size:6.5pt;color:#666;text-transform:uppercase;font-weight:800}
+@media(max-width:700px){.sealant-grid{grid-template-columns:1fr}.other-photo-row{grid-template-columns:1fr}.other-photo-preview{grid-column:auto}.other-photo-head{align-items:flex-start;flex-direction:column}}
+
+</style>
+<!-- TSURE Dealer Build: Jinnah | Region: Central I -->
+
+
+<style id="tsure-ux-pilot-css">
+#tsureWizardBar{max-width:1480px;margin:0 auto 12px;padding:0 14px;position:sticky;top:0;z-index:18}
+.tsure-wizard-shell{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+.tsure-wizard-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tsure-step{border:1px solid #cfd4da;background:#f5f6f7;color:#555;border-radius:8px;padding:9px 5px;font-size:10.5px;font-weight:900;text-align:center;cursor:pointer}
+.tsure-step.current{background:#111;color:#fff;border-color:#111;box-shadow:inset 0 -3px 0 #d71920}
+.tsure-step.visited:not(.current){background:#eaf7ee;color:#146c35;border-color:#b7dfc4}
+.tsure-step.locked{opacity:.45;cursor:not-allowed}
+.tsure-step .cnt{display:block;font-size:9px;margin-top:3px;font-weight:800}
+.tsure-wizard-section{display:none!important}
+.tsure-wizard-section.tsure-active-section{display:block!important}
+.tsure-wizard-nav{display:flex;justify-content:space-between;gap:8px;margin:12px 0}
+.tsure-wizard-nav .btn{min-width:130px}
+#tsureVehicleChip{max-width:1480px;margin:0 auto 10px;padding:0 14px}
+.tsure-chip-inner{background:#111;color:#fff;border-left:4px solid #d71920;border-radius:8px;padding:8px 11px;font-size:12px;font-weight:800}
+.tsure-row-issue{background:#fff4f4!important;box-shadow:inset 4px 0 0 #d71920}
+.tsure-group-collapsible{cursor:pointer}
+.tsure-group-collapsible:after{content:"Tap to collapse";font-size:10px;color:#777;font-weight:700;margin-left:8px}
+.tsure-group-collapsible.tsure-collapsed:after{content:"Tap to expand"}
+.tsure-group-hidden{display:none!important}
+#tsureSaveState{font-size:11px;color:#667085;margin-left:auto;align-self:center}
+#tsureReviewBox{padding:14px}
+.tsure-review-status{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tsure-review-card{border:1px solid var(--line);border-radius:9px;padding:10px;background:#fafafa}
+.tsure-review-card b{display:block;font-size:16px;margin-top:3px}
+.tsure-review-ok{color:#198754}.tsure-review-bad{color:#d71920}
+.tsure-exception{border:1px solid #e1e4e8;border-left:4px solid #d71920;border-radius:7px;padding:9px;margin:7px 0;background:#fff8f8;cursor:pointer}
+.tsure-ready{margin-top:12px;padding:12px;border-radius:8px;font-weight:900;text-align:center}
+.tsure-ready.yes{background:#eaf7ee;color:#146c35}.tsure-ready.no{background:#fff0f0;color:#b51218}
+.photo.done{border-color:#198754;box-shadow:inset 0 0 0 1px #198754}
+.photo.done:before{content:"✓ Uploaded";display:block;color:#198754;font-size:10px;font-weight:900;margin-bottom:5px}
+@media(max-width:760px){
+ #tsureWizardBar,#tsureVehicleChip{padding:0 8px}
+ .tsure-wizard-steps{grid-template-columns:repeat(3,1fr)}
+ .tsure-review-status{grid-template-columns:1fr 1fr}
+ .tsure-wizard-nav{position:sticky;bottom:0;background:#fff;padding:8px;z-index:14;border-top:1px solid #ddd}
+}
+@media print{
+ #tsureWizardBar,#tsureVehicleChip,.tsure-wizard-nav,#tsureReviewSection{display:none!important}
+ .tsure-wizard-section{display:block!important}
+}
+</style>
+
+<!-- TSURE Dealer Build: Fort | Region: Central I -->
+<style>
+@media screen and (max-width:760px){
+html{-webkit-text-size-adjust:100%;} body{padding-bottom:env(safe-area-inset-bottom);}
+header{padding-top:max(12px,env(safe-area-inset-top));} input,select,textarea{font-size:16px!important;min-width:0;}
+button,.mark,.sealant-btn{touch-action:manipulation;min-height:44px;}
+.sticky-actions{position:static;display:grid;grid-template-columns:1fr 1fr;padding-bottom:max(12px,env(safe-area-inset-bottom));}
+.tsure-wizard-nav{bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom));}
+#tsureWizardBar{position:static}.score-row{grid-template-columns:repeat(2,minmax(0,1fr));}.photo-grid{grid-template-columns:1fr;}
+#tsureLoginGate{overflow:auto;padding:12px;}
+}
+@media print{#tsureLoginGate{display:none!important}}
+</style></head>
+<body>
+<header><div><h1>TSURE Digital Inspection Form</h1><div class="sub">Standalone dealer inspection & PDF generator</div></div><div class="sub">All checklist items default to OK</div></header>
+<main>
+<section class="card"><div class="card-h">Inspection & Vehicle Details</div><div class="card-b">
+<div class="grid g4">
+<div><label>Assessor Name</label><select id="assessor" required></select></div><div><label>Dealership</label><input id="dealer" readonly class="locked-field" placeholder="Configured dealership"></div><div><label>Valuation Date</label><input id="date" type="date" readonly class="locked-field"></div>
+<div><label>Registration Number *</label><input id="reg" required></div><div><label>Manufacturer *</label><input id="make" required></div><div><label>Model *</label><input id="model" required></div><div><label>Variant *</label><input id="variant" required></div>
+<div><label>Model Year *</label><input id="modelYear" inputmode="numeric" maxlength="4" required></div><div><label>Registration Year *</label><input id="regYear" inputmode="numeric" maxlength="4" required></div><div><label>Color *</label><input id="color" required></div><div><label>Mileage *</label><input id="mileage" inputmode="numeric" required placeholder="e.g. 23,000"></div>
+<div><label>No. of Owners</label><input id="owners" inputmode="numeric"></div><div><label>Fuel Type *</label><select id="fuel" required><option>Petrol</option><option>Diesel</option><option>Hybrid (HEV)</option><option>Plug-in Hybrid (PHEV)</option><option>Electric (EV/BEV)</option><option>CNG</option><option>LPG</option><option>Other</option></select></div><div id="fuelOtherWrap" style="display:none"><label>Specify Other Fuel Type *</label><input id="fuelOther" placeholder="Enter fuel type"></div>
+<div><label>Chassis / VIN *</label><input id="vin" required placeholder="Must include a letter, number and -"></div><div><label>Engine Number *</label><input id="engineNo" required placeholder="Must include a letter and a number"></div><div><label>Transmission *</label><select id="trans" required><option>Automatic</option><option>Manual</option></select></div><div><label>Remarks</label><input id="remarks"></div>
+<div class="required-note">* Mandatory for PDF generation. Vehicle photographs are optional.</div></div></div></section>
+
+<section class="card"><div class="card-h">Document Details</div><div class="card-b"><div class="grid g4">
+<div><label>Original Booklet / Smart Card</label><select id="docBook"><option>Yes</option><option>No</option><option>Unregistered</option></select></div>
+
+
+
+
+
+
+
+<div><label>VIN Plate Available</label><select id="vinPlate"><option>Yes</option><option>No</option></select></div>
+
+
+
+</div></div></section>
+
+<section class="card"><div class="card-h">Live Result <span class="note" style="color:#ddd">percentages update immediately</span></div><div class="card-b">
+<div class="score-row">
+<div class="score"><strong id="extPct">100%</strong><span>Exterior</span></div>
+<div class="score"><strong id="intPct">100%</strong><span>Interior</span></div>
+<div class="score"><strong id="engPct">100%</strong><span>Engine & Systems</span></div>
+<div class="score"><strong id="framePct">100%</strong><span>Frame</span></div>
+<div class="score"><strong id="overallPct">100%</strong><span>Overall Quality</span></div>
+</div>
+<div class="note" style="margin-top:8px">Overall follows the Working Sheet summary logic: average of Exterior, Interior and Engine & Systems, multiplied by the Frame factor derived from Frame %.</div>
+</div></section>
+
+<section class="card"><div class="card-h">Exterior Evaluation</div><div class="card-b">
+<div class="note">One part can have multiple simultaneous findings, e.g. <b>P1 + B1</b>. Repainted and Replaced are separate conditions and may coexist with P/B/X. Per-item deductions are capped at that item's available marks.</div>
+<div id="exterior"></div>
+<div class="sealant-box"><div class="sealant-title">Sealant Condition</div><div class="note">Default is OK. Non Genuine - Partial uses the panel B1 deduction, Reapplied uses B2, and Damaged uses B3.</div><div id="sealantGrid" class="sealant-grid"></div></div></div></section>
+
+<section class="card"><div class="card-h">Interior Evaluation</div><div class="card-b">
+<div class="specials">
+<label class="flag"><input type="checkbox" class="intFlag" value="Vacuum cleaning">Vacuum cleaning (-1%)</label>
+<label class="flag"><input type="checkbox" class="intFlag" value="Shampoo cleaning">Shampoo cleaning (-1%)</label>
+<label class="flag"><input type="checkbox" class="intFlag" value="Heavy cleaning">Heavy cleaning (-1%)</label>
+<label class="flag"><input type="checkbox" class="intFlag" value="Odor / Smell">Odor / Smell (-1%)</label>
+</div>
+<div class="note" style="margin:10px 0">Physical interior items use the Working Sheet's available marks and applicable P/B/X or repair/change condition.</div>
+<div id="interior"></div></div></section>
+
+<section class="card"><div class="card-h">Engine & Systems</div><div class="card-b"><div class="note">All items default to OK. Select Minor or Major only where a defect is found.</div><div id="engine"></div></div></section>
+
+<section class="card"><div class="card-h">Frame Accident Inspection</div><div class="card-b"><div class="note">All Working Sheet frame items are included. N/A removes that item from the percentage denominator.</div><div id="frame"></div></div></section>
+
+<section class="card"><div class="card-h">Vehicle Photographs</div><div class="card-b">
+<div class="photo-grid" id="photos"></div><div class="note" style="margin-top:8px">Front, Back, Left, Right, Interior, ODO Meter and VIN Plate are optional and, when uploaded, embedded at the end of the PDF report. Large photos are compressed locally in the browser.</div>
+<div class="other-photo-box"><div class="other-photo-head"><div><b>Additional Pictures</b><div class="note">Optional. Add as many pictures as needed and name what each picture shows.</div></div><button type="button" class="btn btn-light" id="addOtherPhoto">+ Add Picture</button></div><div id="otherPhotos"></div></div>
+</div></section>
+</main>
+<div class="sticky-actions"><button class="btn btn-light" id="saveDraft">Save Draft</button><button class="btn btn-light" id="loadDraft">Load Draft</button><button class="btn btn-dark" id="reset">Reset</button><button class="btn btn-red" id="printPdf">Print / Save PDF</button></div>
+<div id="printReport"></div>
+
+<script>
+const tsureStorage = {cache:{},setItem(k,v){this.cache[k]=v;try{window.localStorage.setItem(k,v)}catch(e){}},getItem(k){try{return window.localStorage.getItem(k)||this.cache[k]||null}catch(e){return this.cache[k]||null}}};
+const EXT_ITEMS=[{"group":"Bumper","category":"Non-Panel","name":"Front Bumper","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Bumper","category":"Non-Panel","name":"Front Spoiler","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Bumper","category":"Non-Panel","name":"Fog Lamp (Left)","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Bumper","category":"","name":"Fog Lamp (Right)","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Show","category":"Non-Panel","name":"Grille","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":25,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Show","category":"Eq. Panel","name":"Head Lights (Left)","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":null,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Show","category":"","name":"Head Lights (Right)","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":null,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Show","category":"Panel","name":"Bonnet","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Show","category":"Eq. Panel","name":"Wind Screen","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":null,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Show","category":"Non-Panel","name":"RH Front Wiper","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Repainted":null,"Replaced":null,"Working":0,"Partially Working":25,"Not Working":50},{"group":"Front Show","category":"Non-Panel","name":"LH Front Wiper","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Repainted":null,"Replaced":null,"Working":0,"Partially Working":25,"Not Working":50},{"group":"Front Show","category":"Panel","name":"Roof Panel","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Show","category":"Non-Panel","name":"Antenna","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Repainted":null,"Replaced":null,"Working":0,"Partially Working":25,"Not Working":50},{"group":"Front Pillar","category":"Panel","name":"RH Front Pillar","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Pillar","category":"Panel","name":"LH Front Pillar","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Pillar (Rear Fender to Roof)","category":"Panel","name":"RH Rear Pillar","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Pillar (Rear Fender to Roof)","category":"Panel","name":"LH Rear Pillar","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Center Pillar","category":"Panel","name":"RH Center Pillar","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Center Pillar","category":"Panel","name":"LH Center Pillar","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Center Pillar","category":"Eq. Panel","name":"Rear Wind Screen","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":null,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Center Pillar","category":"Non-Panel","name":"Rear Wiper","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Repainted":null,"Replaced":null,"Working":0,"Partially Working":25,"Not Working":50},{"group":"Trunk Hood","category":"Panel","name":"Trunk Reg Plate Area","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Trunk Hood","category":"Panel","name":"Trunk Hood","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Trunk Hood","category":"Non-Panel","name":"Rear Bumper","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Trunk Hood","category":"Non-Panel","name":"Rear Spoiler","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":25,"Replaced":25,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Tyre & Alloy (Left)","category":"Mid Panel","name":"LHS Front Alloy","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Tyre & Alloy (Left)","category":"Mid Panel","name":"LHS Front Tyre","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Tyre & Alloy (Left)","category":"Non-Panel","name":"LHS Mud Flap","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Fender (Left)","category":"Panel","name":"Front Fender Left","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Fender (Left)","category":"Non-Panel","name":"Side Mirror","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Door (Left)","category":"Panel","name":"Front Door Panel Left","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Door (Left)","category":"Non-Panel","name":"Front Door Window","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Side Spoiler Left","category":"Non-Panel","name":"Side Spoiler Left","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Door (Left)","category":"Panel","name":"Rear Door Panel Left","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Door (Left)","category":"Non-Panel","name":"Rear Door Window Left","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Tire & Alloy (Left)","category":"Mid Panel","name":"LHS Rear Alloy","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Tire & Alloy (Left)","category":"Mid Panel","name":"LHS Rear Tyre","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Tire & Alloy (Left)","category":"Non-Panel","name":"Mud Flap","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Fender (Left)","category":"Panel","name":"LH RR Fender Back","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Fender (Left)","category":"Panel","name":"Rear Fender Left","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Fender (Left)","category":"Eq. Panel","name":"Tail Lights","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":null,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Tire & Alloy (Right)","category":"Mid Panel","name":"RHS Front Alloy","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Tire & Alloy (Right)","category":"Mid Panel","name":"RHS Front Tyre","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Tire & Alloy (Right)","category":"Non-Panel","name":"Mud Flap","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Fender (Right)","category":"Panel","name":"Front Fender Right","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Fender (Right)","category":"Non-Panel","name":"Side Mirror","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Door Right","category":"Panel","name":"Front Door Panel Right","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Front Door Right","category":"Non-Panel","name":"Front Door Window","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Side Spoiler (Right)","category":"Non-Panel","name":"Side Spoiler Right","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Door (Right)","category":"Panel","name":"Rear Door Panel Right","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Door (Right)","category":"Non-Panel","name":"Rear Door Window Right","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Fender (Right)","category":"Panel","name":"RH RR Fender Back","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Fender (Right)","category":"Panel","name":"Rear Fender Right","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":100,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Fender (Right)","category":"Eq. Panel","name":"Tail Lights","base":200.0,"P1":160,"P2":170,"P3":180,"B1":180,"B2":190,"B3":200,"X1":200,"X2":200,"X3":200,"Repainted":null,"Replaced":100,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Tire & Alloy (Right)","category":"Mid Panel","name":"RHS Rear Alloy","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Tire & Alloy (Right)","category":"Mid Panel","name":"RHS Rear Tyre","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null},{"group":"Rear Tire & Alloy (Right)","category":"Non-Panel","name":"Mud Flap","base":50.0,"P1":40,"P2":40,"P3":40,"B1":45,"B2":45,"B3":50,"X1":50,"X2":50,"X3":50,"Repainted":null,"Replaced":null,"Working":null,"Partially Working":null,"Not Working":null}];
+const INT_ITEMS=[{"group":"Dash Board","name":"Dash Board Body","base":300.0,"P1":240,"P2":270,"P3":270,"B1":285,"B2":285,"B3":300,"X1":300,"X2":300,"X3":300,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Dash Board","name":"Glove Box","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Dash Board","name":"AC Ventilators","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Dash Board","name":"Steering Wheel","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Dash Board","name":"LCD / Radio CD Player","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Dash Board","name":"Infotainment System","base":300.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":270,"Changeable":300,"default":"Ok"},{"group":"Dash Board","name":"Rear View Camera","base":40.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":35,"Changeable":40,"default":"N/A"},{"group":"Dash Board","name":"Front Camera","base":400.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":35,"Changeable":40,"default":"N/A"},{"group":"Dash Board","name":"360 Camera","base":400.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":35,"Changeable":40,"default":"N/A"},{"group":"Dash Board","name":"Speedo meter","base":400.0,"P1":320,"P2":360,"P3":360,"B1":380,"B2":380,"B3":400,"X1":400,"X2":400,"X3":400,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Dash Board","name":"AC Vent Right","base":50.0,"P1":40,"P2":45,"P3":45,"B1":47.5,"B2":47.5,"B3":50,"X1":50,"X2":50,"X3":50,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":25,"Changeable":50,"default":"Ok"},{"group":"Dash Board","name":"AC Vent Left","base":50.0,"P1":40,"P2":45,"P3":45,"B1":47.5,"B2":47.5,"B3":50,"X1":50,"X2":50,"X3":50,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":25,"Changeable":50,"default":"Ok"},{"group":"Front Door Right","name":"Front Door Handle","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Door Right","name":"Front Door Trim","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Door Right","name":"Front Door Power Bottons","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Door Right","name":"Door Speaker","base":40.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":35,"Changeable":40,"default":"Ok"},{"group":"Front Seat Right","name":"Front Seat Lower","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Seat Right","name":"Front Seat Back","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Seat Right","name":"Front Head Rest","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Seat Right","name":"Front Seat Belt","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Gear Console","name":"Gear Knob","base":50.0,"P1":40,"P2":45,"P3":45,"B1":47.5,"B2":47.5,"B3":50,"X1":50,"X2":50,"X3":50,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Gear Console","name":"Gear Box Console","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Gear Console","name":"Console Box","base":100.0,"P1":80,"P2":90,"P3":90,"B1":95,"B2":95,"B3":100,"X1":100,"X2":100,"X3":100,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Gear Console","name":"Emergency Break Handle","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Gear Console","name":"Cup Holders","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":25,"Changeable":50,"default":"Ok"},{"group":"Front Seat Left","name":"Front Seat Lower","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Seat Left","name":"Front Seat Back","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Seat Left","name":"Front Head Rest","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Seat Left","name":"Front Seat Belt","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Door Left","name":"Front Door Handle","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Door Left","name":"Front Door Trim","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Door Left","name":"Front Door Power Bottons","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Front Door Left","name":"Door Speaker","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":35,"Changeable":40,"default":"Ok"},{"group":"Rear Door Right","name":"Rear Door Handle","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Rear Door Right","name":"Rear Door Trim","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Rear Door Right","name":"Rear Door Power Bottons","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Rear Door Right","name":"Door Speaker","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":35,"Changeable":40,"default":"Ok"},{"group":"Rear Seat","name":"Rear Seat Lower","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Rear Seat","name":"Rear Seat Back","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Rear Seat","name":"Rear Head Rest","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Rear Seat","name":"Rear Tray","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Rear Seat","name":"Rear Seat Belt","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Rear Door Left","name":"Rear Door Handle","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Rear Door Left","name":"Rear Door Trim","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Rear Door Left","name":"Rear Door Power Bottons","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Rear Door Left","name":"Door Speaker","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":35,"Changeable":40,"default":"Ok"},{"group":"3RD Row Seat","name":"3RD Row Seat Lower","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"N/A"},{"group":"3RD Row Seat","name":"3RD Row Seat Back","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"N/A"},{"group":"3RD Row Seat","name":"3RD Row Seat Belt","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"N/A"},{"group":"3RD Row Seat","name":"3rd Row Head Rest","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"N/A"},{"group":"Trunk","name":"Luggage Space","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Trunk","name":"Odor","base":600.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":540,"Medium":570,"Heavy":600,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Trunk","name":"Stain","base":600.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":540,"Medium":570,"Heavy":600,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Trunk","name":"Carpet","base":600.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":540,"Repairable":570,"Changeable":600,"default":"Ok"},{"group":"Roof","name":"Sun Visors","base":40.0,"P1":32,"P2":36,"P3":36,"B1":38,"B2":38,"B3":40,"X1":40,"X2":40,"X3":40,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Roof","name":"Rear View Mirror","base":50.0,"P1":40,"P2":45,"P3":45,"B1":47.5,"B2":47.5,"B3":50,"X1":50,"X2":50,"X3":50,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Roof","name":"Sun Roof","base":300.0,"P1":240,"P2":270,"P3":270,"B1":285,"B2":285,"B3":300,"X1":300,"X2":300,"X3":300,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"N/A"},{"group":"Roof","name":"Roof Garnish","base":300.0,"P1":240,"P2":270,"P3":270,"B1":285,"B2":285,"B3":300,"X1":300,"X2":300,"X3":300,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":null,"Changeable":null,"default":"Ok"},{"group":"Roof","name":"Roof Lamp (D+P)","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":25,"Changeable":50,"default":"Ok"},{"group":"Roof","name":"Roof Lamp (Center)","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":25,"Changeable":50,"default":"Ok"},{"group":"Roof","name":"Roof Lamp (Rear)","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":25,"Changeable":50,"default":"N/A"},{"group":"Roof","name":"Roof Lining Front Pillar","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":25,"Changeable":50,"default":"Ok"},{"group":"Roof","name":"Roof Lining Center Pillar","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":25,"Changeable":50,"default":"Ok"},{"group":"Roof","name":"Roof Lining Rear Pillar","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":25,"Changeable":50,"default":"Ok"},{"group":"Roof","name":"Roof Lining","base":50.0,"P1":null,"P2":null,"P3":null,"B1":null,"B2":null,"B3":null,"X1":null,"X2":null,"X3":null,"Light":null,"Medium":null,"Heavy":null,"Washable":null,"Repairable":25,"Changeable":50,"default":"Ok"}];
+const ENG_ITEMS=[{"group":"Engine","name":"Engine Oil Leakage","base":500.0,"minor":480,"major":500},{"group":"Engine","name":"Coolant Leakage","base":300.0,"minor":280,"major":300},{"group":"Engine","name":"Radiator Damage","base":300.0,"minor":280,"major":300},{"group":"Engine","name":"Abnormal Noise","base":300.0,"minor":280,"major":300},{"group":"Engine","name":"Black Smoke","base":500.0,"minor":480,"major":500},{"group":"Engine","name":"White Smoke","base":500.0,"minor":480,"major":500},{"group":"Engine","name":"Idling defect","base":500.0,"minor":480,"major":500},{"group":"Engine","name":"RPM defect","base":500.0,"minor":480,"major":500},{"group":"Engine","name":"Defective Belts","base":200.0,"minor":180,"major":200},{"group":"Engine","name":"Muffler Defect","base":200.0,"minor":180,"major":200},{"group":"Engine","name":"Sludge in engine","base":500.0,"minor":400,"major":500},{"group":"Engine","name":"Engine replaced","base":500.0,"minor":500,"major":500},{"group":"Engine","name":"Engine foundations","base":250.0,"minor":250,"major":250},{"group":"Engine","name":"Engine oil condition","base":100.0,"minor":50,"major":100},{"group":"Suspension/Steering","name":"Bent Suspension Rod Arm","base":500.0,"minor":480,"major":500},{"group":"Suspension/Steering","name":"Shock Absorber Defect","base":500.0,"minor":480,"major":500},{"group":"Suspension/Steering","name":"Alignment","base":200.0,"minor":180,"major":200},{"group":"Suspension/Steering","name":"Steering defect","base":500.0,"minor":480,"major":500},{"group":"Suspension/Steering","name":"Steering Shaft Boots Cut","base":200.0,"minor":180,"major":200},{"group":"Suspension/Steering","name":"Jammed Steering","base":200.0,"minor":180,"major":200},{"group":"Suspension/Steering","name":"Steering Noise","base":200.0,"minor":180,"major":200},{"group":"Suspension/Steering","name":"Defective Telescopic Tilt","base":200.0,"minor":180,"major":200},{"group":"Transmission","name":"Transmission Oil Leak","base":500.0,"minor":480,"major":500},{"group":"Transmission","name":"Transmission oil condition","base":300.0,"minor":250,"major":300},{"group":"Transmission","name":"Transmission foundations","base":300.0,"minor":250,"major":300},{"group":"Transmission","name":"Shift Shock Time Lag","base":500.0,"minor":480,"major":500},{"group":"Transmission","name":"Gear Shifting","base":500.0,"minor":480,"major":500},{"group":"Transmission","name":"Gear Box Noise","base":500.0,"minor":480,"major":500},{"group":"Transmission","name":"Clutch defect (for manual vehicles)","base":300.0,"minor":null,"major":null},{"group":"Transmission","name":"Drive Shaft Defect","base":500.0,"minor":480,"major":500},{"group":"Transmission","name":"Differential Noise","base":500.0,"minor":480,"major":500},{"group":"Electrical & Electronics","name":"Defective Meters","base":50.0,"minor":40,"major":50},{"group":"Electrical & Electronics","name":"Warning Lamp ","base":50.0,"minor":40,"major":50},{"group":"Electrical & Electronics","name":"Horn Defect","base":50.0,"minor":40,"major":50},{"group":"Electrical & Electronics","name":"Power Window Defect","base":50.0,"minor":40,"major":50},{"group":"Electrical & Electronics","name":"Keyless or Cylinder Defect","base":50.0,"minor":40,"major":50},{"group":"Electrical & Electronics","name":"Door Lock Defect","base":50.0,"minor":40,"major":50},{"group":"Electrical & Electronics","name":"Audio Defect","base":50.0,"minor":40,"major":50},{"group":"Electrical & Electronics","name":"Antenna Defect","base":50.0,"minor":40,"major":50},{"group":"Electrical & Electronics","name":"Electronic Mirror Defect","base":100.0,"minor":90,"major":100},{"group":"Electrical & Electronics","name":"Wiper Operation Defect","base":50.0,"minor":40,"major":50},{"group":"Electrical & Electronics","name":"Head Lamp Defect","base":50.0,"minor":40,"major":50},{"group":"Electrical & Electronics","name":"Battery Defect","base":500.0,"minor":480,"major":500},{"group":"Electrical & Electronics","name":"Defective A/C","base":500.0,"minor":480,"major":500},{"group":"Electrical & Electronics","name":"ECU","base":500.0,"minor":480,"major":500},{"group":"Brakes","name":"Brake Disc Damage","base":500.0,"minor":480,"major":500},{"group":"Brakes","name":"Brake Defect","base":500.0,"minor":480,"major":500},{"group":"Brakes","name":"Brake noise or brake caliper noise","base":300.0,"minor":250,"major":300},{"group":"Brakes","name":"Pedal Handling Defect","base":400.0,"minor":380,"major":400},{"group":"Brakes","name":"ABS/EBD Defect","base":500.0,"minor":480,"major":500},{"group":"Brakes","name":"Wheel Bearings Defect","base":200.0,"minor":180,"major":200},{"group":"Others","name":"Defective Seatbelts","base":100.0,"minor":90,"major":100},{"group":"Others","name":"Seat Movement Defect","base":50.0,"minor":40,"major":50},{"group":"Others","name":"Jack & Tools Kit","base":50.0,"minor":40,"major":50},{"group":"Others","name":"Wiring Harness","base":300.0,"minor":280,"major":300},{"group":"Others","name":"Steering Wheel Lever - Wiper/Washer","base":50.0,"minor":40,"major":50},{"group":"Others","name":"Steering Wheel Lever - Lights","base":50.0,"minor":40,"major":50},{"group":"Others","name":"Trunk Release Lever / Button","base":50.0,"minor":40,"major":50},{"group":"Others","name":"Fuel Cap Release Lever / Button","base":50.0,"minor":40,"major":50},{"group":"Others","name":"Bonnet Release Lever / Button","base":50.0,"minor":40,"major":50},{"group":"Others","name":"Hoses/Pipes","base":50.0,"minor":40,"major":50},{"group":"Others","name":"Cruise Control","base":200.0,"minor":150,"major":200},{"group":"Others","name":"Traction Control","base":200.0,"minor":150,"major":200},{"group":"Others","name":"Auto Headlights","base":200.0,"minor":150,"major":200},{"group":"Others","name":"Key Remote","base":200.0,"minor":150,"major":200},{"group":"Others","name":"Rear Cross Traffic Alert","base":200.0,"minor":150,"major":200},{"group":"Others","name":"Blind Spot Monitor","base":200.0,"minor":150,"major":200},{"group":"Others","name":"Tire Pressure Monitoring System","base":200.0,"minor":150,"major":200},{"group":"Others","name":"Hill Start Assist","base":200.0,"minor":150,"major":200},{"group":"Others","name":"Down Hill Assist","base":200.0,"minor":150,"major":200},{"group":"Others","name":"Push Button Start","base":200.0,"minor":150,"major":200},{"group":"Others","name":"Parking Sensors","base":200.0,"minor":150,"major":200},{"group":"Others","name":"Climate Control AC","base":200.0,"minor":150,"major":200},{"group":"Others","name":"DRLs","base":200.0,"minor":150,"major":200},{"group":"Others","name":"USB Ports","base":100.0,"minor":50,"major":100},{"group":"Hybrid","name":"Coolant level low / Leakage","base":100.0,"minor":90,"major":100},{"group":"Hybrid","name":"Inverter wire harness (Burns / Damage)","base":200.0,"minor":180,"major":200},{"group":"Hybrid","name":"HV battery maintenance filter","base":100.0,"minor":90,"major":100},{"group":"Hybrid","name":"HV battery charging/discharging during drive","base":100.0,"minor":90,"major":100},{"group":"Hybrid","name":"Appearance of HV components in MID*","base":100.0,"minor":90,"major":100},{"group":"Hybrid","name":"Drive mode EV/ Eco / Sport / Normal","base":100.0,"minor":90,"major":100},{"group":"Hybrid","name":"Other Observations","base":50.0,"minor":40,"major":50}];
+const FRAME_ITEMS=[{"name":"Upper Core Support","base":100.0,"repaired":null,"damaged":100.0},{"name":"Core Support (Left)","base":50.0,"repaired":null,"damaged":100.0},{"name":"Core Support (Right)","base":50.0,"repaired":null,"damaged":50.0},{"name":"Front Inside Panel","base":200.0,"repaired":null,"damaged":200.0},{"name":"Front Side Member (Left)","base":100.0,"repaired":0.0,"damaged":100.0},{"name":"Front Side Member (Right)","base":100.0,"repaired":0.0,"damaged":100.0},{"name":"Front Pillar (Left)","base":100.0,"repaired":0.0,"damaged":100.0},{"name":"Front Pillar (Right)","base":100.0,"repaired":0.0,"damaged":100.0},{"name":"Center Pillar (Left)","base":100.0,"repaired":0.0,"damaged":100.0},{"name":"Center Pillar (Right)","base":100.0,"repaired":0.0,"damaged":100.0},{"name":"Rear Wheel House","base":200.0,"repaired":null,"damaged":200.0},{"name":"Dash Panel","base":400.0,"repaired":null,"damaged":400.0},{"name":"Center Floor Panel","base":400.0,"repaired":null,"damaged":400.0},{"name":"Floor Cross Member","base":400.0,"repaired":null,"damaged":400.0},{"name":"Floor Side Member (Left)","base":200.0,"repaired":null,"damaged":200.0},{"name":"Floor Side Member (Right)","base":200.0,"repaired":null,"damaged":200.0},{"name":"Rear Floor Panel","base":300.0,"repaired":null,"damaged":300.0},{"name":"Rear Inside Panel","base":300.0,"repaired":null,"damaged":300.0},{"name":"Rear Side Member (Left)","base":150.0,"repaired":null,"damaged":150.0},{"name":"Rear Side Member (Right)","base":150.0,"repaired":null,"damaged":150.0},{"name":"Front Cross Member","base":100.0,"repaired":null,"damaged":100.0},{"name":"Rear Cross Member","base":150.0,"repaired":null,"damaged":150.0},{"name":"Rocker Panel (WE) - (Left)","base":100.0,"repaired":0.0,"damaged":100.0},{"name":"Rocker Panel (WE) - (Right)","base":100.0,"repaired":0.0,"damaged":100.0},{"name":"Rear Fender (WE) - (Left)","base":100.0,"repaired":0.0,"damaged":100.0},{"name":"Rear Fender (WE) - (Right)","base":100.0,"repaired":0.0,"damaged":100.0},{"name":"End Panel","base":50.0,"repaired":0.0,"damaged":0.0},{"name":"Roof Panel (WE)","base":200.0,"repaired":0.0,"damaged":200.0},{"name":"Rust on Frame","base":300.0,"repaired":null,"damaged":100.0},{"name":"Other","base":100.0,"repaired":null,"damaged":100.0}];
+const state={ext:{},int:{},eng:{},frame:{},photos:{},sealant:{},otherPhotos:[]};
+const damageKeys=['P1','P2','P3','B1','B2','B3','X1','X2','X3'];
+
+const SEALANT_ITEMS=[
+ {name:'Bonnet',B1:180,B2:190,B3:200},
+ {name:'Front Door Left',B1:180,B2:190,B3:200},
+ {name:'Rear Door Left',B1:180,B2:190,B3:200},
+ {name:'Front Door Right',B1:180,B2:190,B3:200},
+ {name:'Rear Door Right',B1:180,B2:190,B3:200},
+ {name:'Trunk Door',B1:180,B2:190,B3:200},
+ {name:'Trunk Inside',B1:180,B2:190,B3:200}
+];
+const SEALANT_OPTIONS=['OK','Non Genuine - Partial','Reapplied','Damaged'];
+function renderSealant(){
+ const root=document.getElementById('sealantGrid'); if(!root)return;
+ root.innerHTML=SEALANT_ITEMS.map((it,id)=>{if(!state.sealant[id])state.sealant[id]='OK';return `<div class="sealant-item"><div class="sealant-name">${esc(it.name)}</div><div class="sealant-actions">${SEALANT_OPTIONS.map(o=>`<button type="button" class="sealant-btn ${o==='OK'?'ok':'issue'} ${state.sealant[id]===o?'active':''}" data-sealant="${id}" data-value="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`}).join('');
+}
+function sealantDeduction(){
+ let d=0;SEALANT_ITEMS.forEach((it,id)=>{const v=state.sealant[id]||'OK';if(v==='Non Genuine - Partial')d+=it.B1;else if(v==='Reapplied')d+=it.B2;else if(v==='Damaged')d+=it.B3});return d;
+}
+
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function groupBy(arr,key){const o={};arr.forEach(x=>(o[x[key]]??=[]).push(x));return o}
+function markClass(k){
+ if(k[0]==='P')return'p';
+ if(k[0]==='B')return'b';
+ if(k[0]==='X')return'x';
+ if(k==='Repainted')return'rep';
+ if(k==='Replaced')return'repl';
+ if(['Light','Medium','Washable','Repairable'].includes(k))return'minor';
+ if(['Heavy','Changeable'].includes(k))return'major';
+ if(k==='N/A')return'na';
+ return'minor';
+}
+function chip(k){return `<span class="pill ${markClass(k)}">${esc(k)}</span>`}
+function calcPct(base,ded){return base>0?Math.max(0,Math.min(100,((base-Math.min(base,ded))/base)*100)):100}
+function fmtPct(v){return (Math.round(v*10)/10).toFixed(v<99.95&&Math.abs(v-Math.round(v))>.04?1:0)+'%'}
+function setOK(section,id){state[section][id]=section==='eng'?'OK':section==='frame'?'OK':[];recalc();renderSelected(section,id)}
+function toggleMulti(section,id,key){
+ const a=state[section][id]??=[];
+ const i=a.indexOf(key);if(i>=0)a.splice(i,1);else a.push(key);
+ state[section][id]=a;recalc();renderSelected(section,id);refreshButtons(section,id)
+}
+function setSingle(section,id,key){state[section][id]=key;recalc();renderSelected(section,id);refreshButtons(section,id)}
+function refreshButtons(section,id){
+ document.querySelectorAll(`[data-section="${section}"][data-id="${id}"] .mark`).forEach(b=>{
+   const k=b.dataset.key;let on=false;
+   const st=state[section][id];
+   if(Array.isArray(st)) on=st.includes(k);
+   else on=st===k;
+   if(k==='OK') on=(Array.isArray(st)?st.length===0:st==='OK');
+   b.classList.toggle('active',on);
+ });
+}
+function renderSelected(section,id){
+ const box=document.querySelector(`[data-selected="${section}:${id}"]`);if(!box)return;
+ const st=state[section][id];
+ if(Array.isArray(st)){box.innerHTML=st.length?st.map(chip).join(''):'<span class="oktxt">OK</span>'}
+ else if(!st||st==='OK')box.innerHTML='<span class="oktxt">OK</span>';
+ else box.innerHTML=`<span class="pill ${st==='Minor'?'minor':st==='Major'?'major':st==='N/A'?'na':'repl'}">${esc(st)}</span>`;
+}
+function rowShell(section,id,item,buttons){
+ return `<div class="item" data-section="${section}" data-id="${id}">
+ <div><div class="item-name">${esc(item.name)}</div><div class="item-sub">${esc(item.category||item.group||'')}</div></div>
+ <div class="marks">${buttons}</div><div class="selected" data-selected="${section}:${id}"><span class="oktxt">OK</span></div></div>`;
+}
+function btn(key,cls=''){return `<button type="button" class="mark ${cls}" data-key="${esc(key)}">${esc(key)}</button>`}
+
+function renderExterior(){
+ const root=document.getElementById('exterior'), groups=groupBy(EXT_ITEMS,'group');let h='';
+ Object.entries(groups).forEach(([g,items])=>{h+=`<div class="group"><div class="group-title">${esc(g)}<span>${items.length} items</span></div>`;
+ items.forEach((it,ix)=>{const id=EXT_ITEMS.indexOf(it);state.ext[id]=[];
+   let bs=btn('OK','ok');
+   damageKeys.forEach(k=>{if(it[k]!=null)bs+=btn(k,markClass(k))});
+   if(it.Repainted!=null)bs+=btn('Repainted','rep');
+   if(it.Replaced!=null)bs+=btn('Replaced','repl');
+   if(it.Working!=null||it['Partially Working']!=null||it['Not Working']!=null){bs+=btn('Partially Working','minor')+btn('Not Working','major')}
+   bs+=btn('N/A','na');
+   h+=rowShell('ext',id,it,bs);
+ });h+='</div>'});root.innerHTML=h;
+}
+function renderInterior(){
+ const root=document.getElementById('interior'),groups=groupBy(INT_ITEMS,'group');let h='';
+ Object.entries(groups).forEach(([g,items])=>{h+=`<div class="group"><div class="group-title">${esc(g)}<span>${items.length} items</span></div>`;
+ items.forEach(it=>{const id=INT_ITEMS.indexOf(it);state.int[id]=(String(it.default||'').toUpperCase()==='N/A'||String(it.group||'').toUpperCase().includes('3RD ROW'))?['N/A']:[];
+   let bs=btn('OK','ok');
+   damageKeys.forEach(k=>{if(it[k]!=null)bs+=btn(k,markClass(k))});
+   ['Light','Medium','Heavy','Washable','Repairable','Changeable'].forEach(k=>{if(it[k]!=null)bs+=btn(k,k==='Heavy'||k==='Changeable'?'major':'minor')});
+   bs+=btn('N/A','na');h+=rowShell('int',id,it,bs);
+ });h+='</div>'});root.innerHTML=h;
+}
+function renderEngine(){
+ const root=document.getElementById('engine'),groups=groupBy(ENG_ITEMS,'group');let h='';
+ Object.entries(groups).forEach(([g,items])=>{h+=`<div class="group"><div class="group-title">${esc(g)}<span>${items.length} items</span></div>`;
+ items.forEach(it=>{const id=ENG_ITEMS.indexOf(it);state.eng[id]=(['HYBRID','OTHERS'].includes(String(it.group||'').toUpperCase()))?'N/A':'OK';
+   let bs=btn('OK','ok')+btn('Minor','minor')+btn('Major','major')+btn('N/A','na');
+   h+=rowShell('eng',id,it,bs);
+ });h+='</div>'});root.innerHTML=h;
+}
+function renderFrame(){
+ const root=document.getElementById('frame');let h='<div class="group"><div class="group-title">Structure<span>'+FRAME_ITEMS.length+' items</span></div>';
+ FRAME_ITEMS.forEach(it=>{const id=FRAME_ITEMS.indexOf(it);state.frame[id]='OK';
+   let bs=btn('OK','ok');if(it.repaired!=null)bs+=btn('Repaired','minor');if(it.damaged!=null)bs+=btn('Damaged / Replaced','major');bs+=btn('N/A','na');
+   h+=rowShell('frame',id,it,bs);
+ });h+='</div>';root.innerHTML=h;
+}
+function bindMarking(){
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('.mark');if(!b)return;const row=b.closest('.item'),section=row.dataset.section,id=Number(row.dataset.id),key=b.dataset.key;
+  if(section==='ext'||section==='int'){
+    if(key==='OK'){state[section][id]=[]}
+    else if(key==='N/A'){state[section][id]=['N/A']}
+    else {let a=state[section][id]??[];if(a.includes('N/A'))a=[];state[section][id]=a;toggleMulti(section,id,key);return}
+  }else setSingle(section,id,key);
+  recalc();renderSelected(section,id);refreshButtons(section,id);
+ });
+}
+function extResult(){
+ let base=0,ded=0;
+ EXT_ITEMS.forEach((it,id)=>{const st=state.ext[id]||[];if(st.includes('N/A'))return;base+=it.base;
+  let d=0;st.forEach(k=>{
+    if(damageKeys.includes(k)||k==='Repainted'||k==='Replaced')d+=Number(it[k]||0);
+    else if(k==='Partially Working')d+=Number(it['Partially Working']||0);
+    else if(k==='Not Working')d+=Number(it['Not Working']||0);
+  });ded+=Math.min(it.base,d);
+ });ded+=sealantDeduction();return calcPct(base,ded)
+}
+function intResult(){
+ let base=0,ded=0;
+ INT_ITEMS.forEach((it,id)=>{const st=state.int[id]||[];if(st.includes('N/A'))return;base+=it.base;
+  let d=0;st.forEach(k=>d+=Number(it[k]||0));ded+=Math.min(it.base,d);
+ });
+ let pct=calcPct(base,ded);document.querySelectorAll('.intFlag:checked').forEach(()=>pct-=1);return Math.max(0,pct)
+}
+function engResult(){
+ let base=0,ded=0;
+ ENG_ITEMS.forEach((it,id)=>{const st=state.eng[id]||'OK';if(st==='N/A')return;base+=it.base;if(st==='Minor')ded+=Math.min(it.base,Number(it.minor||0));if(st==='Major')ded+=Math.min(it.base,Number(it.major||0))});
+ return calcPct(base,ded)
+}
+function frameResult(){
+ let base=0,ded=0;
+ FRAME_ITEMS.forEach((it,id)=>{const st=state.frame[id]||'OK';if(st==='N/A')return;base+=it.base;if(st==='Repaired')ded+=Math.min(it.base,Number(it.repaired||0));if(st==='Damaged / Replaced')ded+=Math.min(it.base,Number(it.damaged||0))});
+ return calcPct(base,ded)
+}
+function frameFactor(p){if(p>=99.95)return 1;if(p>=96)return .9;if(p>=90)return .8;return .7}
+function recalc(){
+ const e=extResult(),i=intResult(),g=engResult(),f=frameResult(),avg=(e+i+g)/3,overall=avg*frameFactor(f);
+ document.getElementById('extPct').textContent=fmtPct(e);document.getElementById('intPct').textContent=fmtPct(i);document.getElementById('engPct').textContent=fmtPct(g);document.getElementById('framePct').textContent=fmtPct(f);document.getElementById('overallPct').textContent=fmtPct(overall);
+}
+function initializeButtons(){['ext','int','eng','frame'].forEach(sec=>document.querySelectorAll(`[data-section="${sec}"]`).forEach(r=>refreshButtons(sec,Number(r.dataset.id))))}
+
+
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-sealant]');if(!b)return;
+ const id=Number(b.dataset.sealant);state.sealant[id]=b.dataset.value;renderSealant();recalc();
+});
+
+const TSURE_FIXED_ASSESSOR = '';
+const TSURE_FIXED_DEALERSHIP = "Toyota Fort Motors";
+function setLockedHeaderFields(){
+  const a=document.getElementById('assessor'),d=document.getElementById('dealer'),dt=document.getElementById('date');
+  if(a && TSURE_FIXED_ASSESSOR) a.value=TSURE_FIXED_ASSESSOR;
+  if(d && TSURE_FIXED_DEALERSHIP) d.value=TSURE_FIXED_DEALERSHIP;
+  if(dt){
+    const now=new Date(),y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,'0'),day=String(now.getDate()).padStart(2,'0');
+    dt.value=`${y}-${m}-${day}`;
+  }
+}
+function validVin(v){return /[A-Za-z]/.test(v)&&/\d/.test(v)&&v.includes('-')}
+function validEngine(v){v=String(v||'').trim();return /[A-Za-z]/.test(v)&&/\d/.test(v)}
+function selectedFuel(){return fuel.value==='Other'?(fuelOther.value.trim()||'Other'):fuel.value}
+function validateRequiredForPdf(){
+  let ok=true,first=null;
+  const ids=['assessor','dealer','reg','make','model','variant','modelYear','regYear','color','mileage','fuel','vin','engineNo','trans'];
+  ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;const missing=!String(el.value||'').trim();el.classList.toggle('req-missing',missing);if(missing){ok=false;if(!first)first=el}});
+  if(fuel.value==='Other'){
+    const miss=!fuelOther.value.trim();fuelOther.classList.toggle('req-missing',miss);if(miss){ok=false;if(!first)first=fuelOther}
+  }
+  const vinOk=validVin(vin.value.trim());vin.classList.toggle('invalid-field',!vinOk);if(!vinOk){ok=false;if(!first)first=vin}
+  const engOk=validEngine(engineNo.value);engineNo.classList.toggle('invalid-field',!engOk);if(!engOk){ok=false;if(!first)first=engineNo}
+  [modelYear,regYear].forEach(el=>{const good=/^\d+$/.test(el.value.trim());el.classList.toggle('invalid-field',!good);if(!good){ok=false;if(!first)first=el}});
+  const currentYear=new Date().getFullYear();
+  const modelYearOk=/^\d+$/.test(modelYear.value.trim()) && Number(modelYear.value)<=currentYear;
+  modelYear.classList.toggle('invalid-field',!modelYearOk);
+  if(!modelYearOk){ok=false;if(!first)first=modelYear;}
+  state.otherPhotos.forEach((p,idx)=>{if(p.data&&!String(p.name||'').trim()){ok=false;const el=document.querySelector(`[data-other-name="${idx}"]`);if(el){el.classList.add('req-missing');if(!first)first=el}}});
+  if(!ok){alert('Please complete all mandatory fields. VIN must contain at least one letter, one number and a hyphen (-). Engine Number must contain at least one letter and one number. Model Year cannot be later than the current year.');if(first){try{first.scrollIntoView({behavior:'smooth',block:'center'});first.focus({preventScroll:true})}catch(e){}}}
+  return ok;
+}
+
+const photoLabels=['Front','Back','Left','Right','Interior','ODO Meter','VIN Plate'];
+function renderPhotos(){document.getElementById('photos').innerHTML=photoLabels.map((x,i)=>`<div class="photo"><label>${x}</label><input type="file" accept="image/*" data-photo="${x}"><div class="preview" id="pv${i}">${state.photos[x]?`<img src="${state.photos[x]}" alt="">`:'No image selected'}</div></div>`).join('')}
+function compressImage(file,max=1280,q=.72){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight,sc=Math.min(1,max/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);resolve(c.toDataURL('image/jpeg',q))};im.onerror=reject;im.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
+function bindPhotos(){document.querySelectorAll('[data-photo]').forEach((inp,i)=>inp.addEventListener('change',async()=>{const f=inp.files?.[0];if(!f)return;const pv=document.getElementById('pv'+i);pv.textContent='Processing...';try{const d=await compressImage(f);state.photos[inp.dataset.photo]=d;pv.innerHTML=`<img src="${d}" alt="">`}catch{pv.textContent='Could not read image'}}))}
+function addOtherPhoto(){state.otherPhotos.push({name:'',data:''});renderOtherPhotos()}
+function renderOtherPhotos(){
+ const root=document.getElementById('otherPhotos');if(!root)return;
+ root.innerHTML=state.otherPhotos.map((p,i)=>`<div class="other-photo-row"><input placeholder="Picture name / what it shows" data-other-name="${i}" value="${esc(p.name||'')}"><input type="file" accept="image/*" data-other-file="${i}"><button type="button" class="remove-photo" data-remove-other="${i}">Remove</button><div class="other-photo-preview" id="opv${i}">${p.data?`<img src="${p.data}" alt="">`:'No image selected'}</div></div>`).join('');
+ root.querySelectorAll('[data-other-name]').forEach(el=>el.addEventListener('input',()=>{state.otherPhotos[Number(el.dataset.otherName)].name=el.value;el.classList.remove('req-missing')}));
+ root.querySelectorAll('[data-other-file]').forEach(el=>el.addEventListener('change',async()=>{const f=el.files?.[0];if(!f)return;const i=Number(el.dataset.otherFile),pv=document.getElementById('opv'+i);pv.textContent='Processing...';try{state.otherPhotos[i].data=await compressImage(f);renderOtherPhotos()}catch{pv.textContent='Could not read image'}}));
+}
+document.addEventListener('click',e=>{if(e.target.id==='addOtherPhoto')addOtherPhoto();const r=e.target.closest('[data-remove-other]');if(r){state.otherPhotos.splice(Number(r.dataset.removeOther),1);renderOtherPhotos()}});
+
+
+function initVehicleFieldLogic(){
+ const currentYear=new Date().getFullYear();
+ modelYear.setAttribute('title','Model Year cannot be later than '+currentYear);
+ modelYear.setAttribute('placeholder','Up to '+currentYear);
+ const digitsOnly=el=>el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'')});
+ digitsOnly(modelYear);digitsOnly(regYear);digitsOnly(owners);
+ modelYear.addEventListener('input',()=>{regYear.value=modelYear.value});
+ mileage.addEventListener('input',()=>{const n=mileage.value.replace(/\D/g,'');mileage.value=n?n.replace(/\B(?=(\d{3})+(?!\d))/g,','):''});
+ fuel.addEventListener('change',()=>{fuelOtherWrap.style.display=fuel.value==='Other'?'block':'none';if(fuel.value!=='Other'){fuelOther.value='';fuelOther.classList.remove('req-missing')}});
+ vin.addEventListener('input',()=>vin.classList.remove('invalid-field'));
+ engineNo.addEventListener('input',()=>engineNo.classList.remove('invalid-field'));
+}
+
+function issueClass(tags){if(tags.includes('Major')||tags.includes('Damaged / Replaced')||tags.includes('Replaced'))return'major';if(tags.some(x=>x.startsWith('X')))return'x';if(tags.some(x=>x.startsWith('B')))return'b';if(tags.includes('Repainted'))return'rep';if(tags.some(x=>x.startsWith('P')))return'p';if(tags.includes('Minor')||tags.includes('Repaired'))return'minor';return'minor'}
+function markedIssues(section){
+ const list=section==='ext'?EXT_ITEMS:section==='int'?INT_ITEMS:section==='eng'?ENG_ITEMS:FRAME_ITEMS,st=state[section],out=[];
+ list.forEach((it,id)=>{let v=st[id];if(Array.isArray(v)){if(!v.length||v.includes('N/A'))return;out.push({name:it.name,group:it.group||it.category||'',tags:v})}else if(v&&v!=='OK'&&v!=='N/A')out.push({name:it.name,group:it.group||'',tags:[v]})});
+ return out
+}
+function kv(label,value){return `<div class="pdf-kv"><b>${esc(label)}</b><span>${esc(value||'—')}</span></div>`}
+function issueHtml(x){return `<div class="issue ${issueClass(x.tags)}"><div class="name">${esc(x.name)}</div><div>${esc(x.group)}</div><div class="tags">${x.tags.map(esc).join(' + ')}</div></div>`}
+function pageHtml(body){return `<section class="pdf-page">${body}</section>`}
+
+function markingText(section,id){
+ const st=state[section][id];
+ if(Array.isArray(st)) return st.length?st.join(' + '):'OK';
+ return st||'OK';
+}
+function markingCellClass(mark){
+ const m=String(mark||'OK');
+ if(m==='OK')return'mark-ok'; if(m==='N/A')return'mark-na';
+ if(m.includes('Repainted'))return'mark-rep';
+ if(m.includes('X'))return'mark-x'; if(m.includes('B'))return'mark-b'; if(m.includes('P'))return'mark-p';
+ if(m.includes('Major')||m.includes('Damaged / Replaced'))return'mark-major';
+ if(m.includes('Minor')||m.includes('Repaired'))return'mark-minor';
+ return'';
+}
+function sectionTable(section,items,title,pct){
+ let rows='',lastGroup=null;
+ items.forEach((it,id)=>{
+   const g=it.group||it.category||title;
+   if(g!==lastGroup){rows+=`<tr class="pdf-group-row"><td colspan="2">${esc(g)}</td></tr>`;lastGroup=g}
+   const mark=markingText(section,id);
+   rows+=`<tr><td>${esc(it.name)}</td><td class="${markingCellClass(mark)}">${esc(mark)}</td></tr>`;
+ });
+ return pageHtml(`<div class="pdf-title">${esc(title)} — ${fmtPct(pct)}</div><table class="pdf-table"><thead><tr><th style="width:68%">Part / Check Item</th><th style="width:32%">Marking</th></tr></thead><tbody>${rows}</tbody></table>`);
+}
+
+function reportStatusClass(mark){
+ const m=String(mark||'OK');
+ if(m==='OK')return'v7-status-ok';
+ if(m==='N/A')return'v7-status-na';
+ if(m.includes('Repainted'))return'v7-status-rep';
+ if(m.includes('X'))return'v7-status-x';
+ if(m.includes('B'))return'v7-status-b';
+ if(m.includes('P'))return'v7-status-p';
+ if(m.includes('Major')||m.includes('Damaged / Replaced')||m.includes('Replaced')||m.includes('Heavy')||m.includes('Changeable'))return'v7-status-major';
+ if(m.includes('Minor')||m.includes('Repaired')||m.includes('Light')||m.includes('Medium')||m.includes('Washable')||m.includes('Repairable'))return'v7-status-minor';
+ return'';
+}
+
+
+function isFrameExceptionName(name){
+ const n=String(name||'').toLowerCase();
+ return n.includes('rocker')||n.includes('end panel');
+}
+function frameDamageDetected(){
+ return FRAME_ITEMS.some((it,id)=>{
+   const mark=markingText('frame',id);
+   if(!mark||mark==='OK'||mark==='N/A')return false;
+   // Rocker Panel and End Panel only trigger frame-damaged status when replaced.
+   if(isFrameExceptionName(it.name))return /replaced|damaged\s*\/\s*replaced/i.test(mark);
+   return true;
+ });
+}
+
+function buildReport(){
+ const e=extResult(),i=intResult(),g=engResult(),f=frameResult(),overall=((e+i+g)/3)*frameFactor(f);
+ const report=document.getElementById('printReport');
+ const reportDate=date.value||new Date().toISOString().slice(0,10);
+ const head=`<div class="v7-head"><div><div class="v7-brand"><span>TSURE</span> Vehicle Inspection</div><div style="font-size:7.4pt;color:#666">Digital Inspection Report</div></div><div class="v7-meta">Valuation Date: ${esc(reportDate)}<br>Dealership: ${esc(dealer.value||'—')}</div></div>`;
+ const footer=`<div class="v7-footer"><span>TSURE Digital Vehicle Inspection Report</span><span>Generated in full from digital inspection form</span></div>`;
+ const page=body=>`<section class="v7-sheet">${head}${body}${footer}</section>`;
+ const kv=(pairs)=>`<table class="v7-kv"><tbody>${pairs.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1]||'—')}</td><th>${esc(r[2]||'')}</th><td>${esc(r[3]||'')}</td></tr>`).join('')}</tbody></table>`;
+ const bar=(label,val)=>{const n=Math.max(0,Math.min(100,Number(val)||0));return `<div class="v17-bar-row"><div class="v17-bar-label">${esc(label)}</div><div class="v17-bar-track"><div class="v17-bar-fill" style="width:${n.toFixed(1)}%"></div></div><div class="v17-bar-val">${fmtPct(n)}</div></div>`;};
+
+ // PAGE 1 — upgraded Toyota summary
+ const vehicleTitle=[make.value,model.value,variant.value].filter(Boolean).join(' ');
+ const summaryIdentity=kv([
+   ['Registration',reg.value,'Chassis / VIN',vin.value],
+   ['Model Year',modelYear.value,'Registration Year',regYear.value],
+   ['Mileage',mileage.value,'Engine No.',engineNo.value],
+   ['Assessor',assessor.value,'Dealership',dealer.value]
+ ]);
+ const summary=page(`<div class="v17-summary-head"><div><div class="title"><span>TSURE</span> Inspection Summary</div><div style="font-size:7pt;color:#ddd;margin-top:1mm">Toyota Sure — Digital Vehicle Inspection Report</div></div><div class="meta">Valuation Date: ${esc(reportDate)}<br>Dealership: ${esc(dealer.value||'—')}<br>Assessor: ${esc(assessor.value||'—')}</div></div>
+   <div class="v17-overall"><div class="v17-overall-box">
+      ${summaryIdentity}
+      <div class="v17-bars">${bar('Exterior',e)}${bar('Interior',i)}${bar('Engine & Systems',g)}${bar('Frame',f)}</div>
+   </div><div class="v17-overall-score"><div class="n">${fmtPct(overall)}</div><div class="l">Overall Vehicle Quality</div></div></div>
+   ${frameDamageDetected()?`<div class="v7-summary-frame-alert">FRAME DAMAGE NOTICE: This vehicle has been identified with frame damage based on the frame inspection findings recorded in this report.</div>`:''}
+   <div class="v7-title">Inspection & Vehicle Details</div>
+   ${kv([
+    ['Manufacturer',make.value,'Model',model.value],
+    ['Variant',variant.value,'Model Year',modelYear.value],
+    ['Registration Year',regYear.value,'Color',color.value],
+    ['Fuel Type',fuel.value==='Other'?(fuelOther.value||'Other'):fuel.value,'Transmission',trans.value],
+    ['Mileage',mileage.value,'Registration',reg.value],
+    ['Chassis / VIN',vin.value,'Engine No.',engineNo.value]
+   ])}
+   <div class="v7-title">Document Details</div>
+   ${kv([
+    ['Original Book / Smart Card',docBook.value,'VIN Plate',vinPlate.value]
+   ])}`);
+ 
+ function makeRows(section,items){
+   let rows='',last=null;
+   items.forEach((it,id)=>{
+     const grp=it.group||it.category||'';
+     const mark=markingText(section,id);
+     if(mark==='N/A')return;
+     if(grp!==last){rows+=`<tr class="v7-group"><td colspan="2">${esc(grp)}</td></tr>`;last=grp}
+     rows+=`<tr><td>${esc(it.name)}</td><td class="${reportStatusClass(mark)}">${esc(mark)}</td></tr>`;
+   });
+   return rows;
+ }
+
+ // EXTERIOR — ALL PARTS ON ONE PAGE, split into two balanced columns.
+ const split=Math.ceil(EXT_ITEMS.length/2);
+ const extLeft=EXT_ITEMS.slice(0,split),extRight=EXT_ITEMS.slice(split);
+ function extRows(arr,offset){
+   let rows='',last=null;
+   arr.forEach((it,j)=>{
+     const id=offset+j,grp=it.group||it.category||'';
+     const mark=markingText('ext',id);
+     if(mark==='N/A')return;
+     if(grp!==last){rows+=`<tr class="v7-group"><td colspan="2">${esc(grp)}</td></tr>`;last=grp}
+     rows+=`<tr><td>${esc(it.name)}</td><td class="${reportStatusClass(mark)}">${esc(mark)}</td></tr>`;
+   });
+   return rows;
+ }
+ const extTable=rows=>`<table class="v7-table v7-ext-table"><thead><tr><th style="width:64%">Exterior Part</th><th style="width:36%">Marking</th></tr></thead><tbody>${rows}</tbody></table>`;
+ function sealantReportRows(){let rows=`<tr class="v7-group"><td colspan="2">Sealant Condition</td></tr>`;SEALANT_ITEMS.forEach((it,id)=>{const mark=state.sealant[id]||'OK';rows+=`<tr><td>${esc(it.name)} Sealant</td><td class="${mark==='OK'?'v7-status-ok':'v7-status-major'}">${esc(mark)}</td></tr>`});return rows}
+
+ const exterior=page(`<div class="v7-sectionline"><span class="main">Exterior Evaluation — ${fmtPct(e)}</span><span class="pg">Page 1 of 1</span></div>
+   <div class="v7-two-col">${extTable(extRows(extLeft,0))}${extTable(extRows(extRight,split)+sealantReportRows())}</div>
+   <div class="v7-note">Marking legend: P = paint/surface, B = dent/change in shape, X = cut/crack/hole/missing. Multiple findings can appear on one part, e.g. P1 + B1. Repainted is recorded separately.</div>`);
+
+ // Smarter pagination for long sections:
+ // - keeps groups together where possible
+ // - splits oversized groups cleanly with "(continued)"
+ // - shows Page X of Y instead of awkward "Continued 2"
+ // - can hide whole groups dynamically (Hybrid when all items remain N/A)
+ function reportGroups(section,items,opts={}){
+   const grouped=[];
+   items.forEach((it,id)=>{
+     if(markingText(section,id)==='N/A')return;
+     const name=it.group||it.category||opts.defaultGroup||'Other';
+     let g=grouped.find(x=>x.name===name);
+     if(!g){g={name,rows:[]};grouped.push(g)}
+     g.rows.push({it,id});
+   });
+   if(opts.hideAllNAGroup){
+     return grouped.filter(g=>{
+       if(!opts.hideAllNAGroup(g.name))return true;
+       return g.rows.some(r=>markingText(section,r.id)!=='N/A');
+     });
+   }
+   return grouped;
+ }
+ function paginateGroups(groups,rowCapacity){
+   const pages=[];let page=[],used=0;
+   const pushPage=()=>{if(page.length){pages.push(page);page=[];used=0}};
+   groups.forEach(group=>{
+     const groupCost=1+group.rows.length; // 1 group header + rows
+     if(groupCost<=rowCapacity){
+       if(used && used+groupCost>rowCapacity)pushPage();
+       page.push({name:group.name,rows:group.rows,continued:false});
+       used+=groupCost;
+       return;
+     }
+     // Large group: split it but preserve a clear continued group header.
+     let pos=0,first=true;
+     while(pos<group.rows.length){
+       let room=rowCapacity-used-1;
+       if(room<=0){pushPage();room=rowCapacity-1}
+       const take=Math.min(room,group.rows.length-pos);
+       page.push({name:group.name,rows:group.rows.slice(pos,pos+take),continued:!first});
+       used+=1+take;pos+=take;first=false;
+       if(pos<group.rows.length)pushPage();
+     }
+   });
+   pushPage();return pages;
+ }
+ function renderPagedSection(title,section,items,pct,capacity,opts={}){
+   const groups=reportGroups(section,items,opts);
+   if(opts.extraGroup)groups.push(opts.extraGroup);
+   const pages=paginateGroups(groups,capacity);
+   return pages.map((chunks,pi)=>{
+     let rows='';
+     chunks.forEach(g=>{
+       rows+=`<tr class="v7-group"><td colspan="2">${esc(g.name)}${g.continued?' (continued)':''}</td></tr>`;
+       g.rows.forEach(r=>{
+         const mark=r.synthetic?r.mark:markingText(section,r.id);
+         rows+=`<tr><td>${esc(r.synthetic?r.name:r.it.name)}</td><td class="${reportStatusClass(mark)}">${esc(mark)}</td></tr>`;
+       });
+     });
+     const cont=pi?`<div class="v7-cont">Continued from previous page</div>`:'';
+     return page(`<div class="v7-sectionline"><span class="main">${esc(title)} — ${fmtPct(pct)}</span><span class="pg">Page ${pi+1} of ${pages.length}</span></div>${cont}
+       <table class="v7-table"><thead><tr><th style="width:68%">Part / Check Item</th><th style="width:32%">Marking</th></tr></thead><tbody>${rows}</tbody></table>`);
+   }).join('');
+ }
+
+ // Interior: full checklist plus cleaning/condition flags integrated into the same pagination.
+ const flags=['Vacuum cleaning','Shampoo cleaning','Heavy cleaning','Odor / Smell'];
+ const flagRows=flags.map(flag=>{
+   const checked=[...document.querySelectorAll('.intFlag:checked')].some(x=>x.value===flag);
+   return {synthetic:true,name:flag,mark:checked?'Marked (-1%)':'OK'};
+ });
+ const interiorPages=renderPagedSection('Interior Evaluation','int',INT_ITEMS,i,39,{
+   extraGroup:{name:'Interior Condition / Cleaning',rows:flagRows,continued:false}
+ });
+
+ // Engine & Systems:
+ // Hybrid is omitted from the PDF while EVERY Hybrid item remains N/A.
+ // The moment any Hybrid item is changed from N/A, the complete Hybrid group appears.
+ const enginePages=renderPagedSection('Engine & Systems','eng',ENG_ITEMS,g,41,{
+   hideAllNAGroup:name=>String(name).trim().toUpperCase()==='HYBRID'
+ });
+
+ // Frame: fits on one page.
+ const frameAlert=frameDamageDetected()?`<div class="v7-frame-alert">FRAME DAMAGE NOTICE: This vehicle has been identified with frame damage based on the frame inspection findings recorded in this report.</div>`:'';
+ const frame=page(`<div class="v7-sectionline"><span class="main">Frame Accident Inspection — ${fmtPct(f)}</span><span class="pg">Page 1 of 1</span></div>
+   ${frameAlert}
+   <table class="v7-table"><thead><tr><th style="width:68%">Structural Area</th><th style="width:32%">Marking</th></tr></thead><tbody>${makeRows('frame',FRAME_ITEMS)}</tbody></table>`);
+
+ // Photos remain at the end.
+ let photoPages='';
+ const allPhotos=photoLabels.filter(l=>state.photos[l]).map(l=>({name:l,data:state.photos[l]})).concat(state.otherPhotos.filter(p=>p.data).map(p=>({name:p.name||'Additional Picture',data:p.data})));
+ const photoTotal=Math.max(1,Math.ceil(allPhotos.length/4));
+ for(let x=0;x<allPhotos.length;x+=4){
+   const chunk=allPhotos.slice(x,x+4),pno=Math.floor(x/4)+1;
+   photoPages+=page(`<div class="v7-sectionline"><span class="main">Vehicle Photographs</span><span class="pg">Page ${pno} of ${photoTotal}</span></div><div class="v7-photo-grid">${chunk.map(p=>`<div class="v7-photo">${p.data?`<img src="${p.data}" alt="">`:`<div class="v7-photo-empty">Image not provided</div>`}<div class="cap">${esc(p.name)}</div></div>`).join('')}</div>`);
+ }
+
+ const disclaimerPage=page(`<div class="v7-sectionline"><span class="main">Inspection Disclaimer</span><span class="pg">Terms & Conditions</span></div>
+   <div class="v7-disclaimer"><p>You agree, at your own risk, to the inspection of your vehicle. The Inspection Report covers only those items listed therein. No dismantling and/or removal of any parts has been undertaken for the inspection. The Inspection Report is prepared only on the visual inspection of the vehicle and its components or parts that are visible during the inspection and is for information purposes only. The Inspection Report is not a warranty, guarantee or a recommendation for or against the purchase of the inspected vehicle.</p><p>The Inspection Report is not a guarantee of the accuracy of the inspected vehicle’s condition and is based on the best and neutral judgement of the technicians at the time of inspection. Indus Motor Company Limited (the “Company”) shall have no liability whatsoever with respect to any transaction related to the sale/purchase of the inspected vehicle.</p><p>The Inspection Report reflects the condition of the vehicle at the time and date of the inspection. The Inspection Report shall not reflect and the Company makes no representations with respect to any changes to the inspected vehicle that occur after the issuance of the Inspection Report.</p><p>The Company does not make any representation or warranties, express or implied, regarding the vehicle’s condition including, inter alia, odometer reading, hybrid battery health, paint, design, or ownership and registration, payment of applicable taxes, origin, value, compliance with any manufacturer specifications, operation, mechanical condition or safety of any vehicle inspected or any of its component parts.</p><p>The Company disclaims and takes no responsibility for any damage that might occur or appear during the inspection of the vehicle.</p><p>You acknowledge that the Company, its employees, officers, directors, partners, agents, inspectors and affiliates, cannot be held responsible for any and all alleged vehicle defects, and further, release, hold harmless and indemnify the Company and its employees, officers, directors, partners, agents, inspectors and affiliates from any liability for personal injury, death or damage to property and/or any and all claims, losses, damages, charges or fees arising out of or in relation to the Inspection Report or the inspected vehicle.</p><p>In no event shall the liability of the Company, its employees, officers, directors, partners, agents, inspectors and affiliates exceed the amount equal to the fee paid by you to the Company for the Inspection Report.</p><p>You unconditionally agree to the foregoing terms by ordering and consenting to the Inspection Report. You agree, at your own risk, to the inspection of your vehicle. The person requesting the inspection or his/her authorized representative(s) must be present at the time of the inspection.</p></div>`);
+ report.innerHTML=summary+exterior+interiorPages+enginePages+frame+photoPages+disclaimerPage;
+}
+
+function formFields(){return [...document.querySelectorAll('main input:not([type=file]),main select,main textarea')]}
+
+function resetInspection(){
+ const keep={assessor:assessor.value,dealer:dealer.value,date:date.value};
+ formFields().forEach(el=>{if(['assessor','dealer','date'].includes(el.id))return;if(el.type==='checkbox')el.checked=false;else if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''});
+ state.ext={};state.int={};state.eng={};state.frame={};state.photos={};state.sealant={};state.otherPhotos=[];
+ assessor.value=keep.assessor;dealer.value=keep.dealer;date.value=keep.date;
+ fuelOtherWrap.style.display='none';
+ renderExterior();renderInterior();renderEngine();renderFrame();renderSealant();renderPhotos();renderOtherPhotos();bindPhotos();initializeButtons();
+ Object.keys(state.int).forEach(id=>renderSelected('int',Number(id)));Object.keys(state.eng).forEach(id=>renderSelected('eng',Number(id)));Object.keys(state.frame).forEach(id=>renderSelected('frame',Number(id)));recalc();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('saveDraft').addEventListener('click',()=>{const f={};formFields().forEach(x=>{if(x.type==='checkbox')f[x.id||x.value]=x.checked;else if(x.id)f[x.id]=x.value});tsureStorage.setItem('tsureDealerDraft',JSON.stringify({f,ext:state.ext,int:state.int,eng:state.eng,frame:state.frame,sealant:state.sealant}));});
+document.getElementById('loadDraft').addEventListener('click',()=>{try{const d=JSON.parse(tsureStorage.getItem('tsureDealerDraft')||'null');if(!d)return alert('No saved draft found.');Object.entries(d.f||{}).forEach(([k,v])=>{const el=document.getElementById(k)||[...document.querySelectorAll('.intFlag')].find(x=>x.value===k);if(el){if(el.type==='checkbox')el.checked=v;else el.value=v}});Object.assign(state.ext,d.ext||{});Object.assign(state.int,d.int||{});Object.assign(state.eng,d.eng||{});Object.assign(state.frame,d.frame||{});Object.assign(state.sealant,d.sealant||{});renderSealant();initializeButtons();Object.keys(state.ext).forEach(id=>renderSelected('ext',Number(id)));Object.keys(state.int).forEach(id=>renderSelected('int',Number(id)));Object.keys(state.eng).forEach(id=>renderSelected('eng',Number(id)));Object.keys(state.frame).forEach(id=>renderSelected('frame',Number(id)));recalc();alert('Draft loaded.')}catch(e){alert('Could not load draft.')}});
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Clear this inspection? Your dealer session will remain active.'))resetInspection()});
+document.getElementById('printPdf').addEventListener('click',()=>{
+ if(!validateRequiredForPdf()) return;
+ try{
+   buildReport();
+   window.print();
+ }catch(err){
+   console.error(err);
+   alert('Unable to prepare PDF report. Please reload and try again.');
+ }
+});
+document.addEventListener('change',e=>{if(e.target.classList.contains('intFlag'))recalc()});
+
+setLockedHeaderFields();
+renderExterior();renderInterior();renderEngine();renderFrame();renderSealant();renderPhotos();renderOtherPhotos();bindMarking();bindPhotos();initVehicleFieldLogic();initializeButtons();
+Object.keys(state.int).forEach(id=>renderSelected('int',Number(id)));
+Object.keys(state.eng).forEach(id=>renderSelected('eng',Number(id)));
+Object.keys(state.frame).forEach(id=>renderSelected('frame',Number(id)));
+recalc();
+</script>
+<script id="tsure-ux-pilot-js">
+(function(){
+ const names=['Exterior','Interior','Engine & Systems','Frame','Photos','Review'];
+ const headings=['Exterior Evaluation','Interior Evaluation','Engine & Systems','Frame Accident Inspection','Vehicle Photographs'];
+ let sections=[], current=0, visited=new Set([0]), autosaveTimer=null;
+
+ function secByHeading(t){
+   return [...document.querySelectorAll('main > section.card')].find(s=>{
+     const h=s.querySelector('.card-h'); return h && h.textContent.trim().startsWith(t);
+   });
+ }
+ function issueCount(sec){
+   if(!sec) return 0;
+   let n=0;
+   sec.querySelectorAll('.item').forEach(row=>{
+     const txt=(row.querySelector('.selected')?.textContent||'').trim().toUpperCase();
+     if(txt && txt!=='OK' && txt!=='N/A') n++;
+   });
+   sec.querySelectorAll('.sealant-btn.active.issue').forEach(()=>n++);
+   return n;
+ }
+ function updateIssueRows(){
+   sections.slice(0,4).forEach(sec=>{
+     sec.querySelectorAll('.item').forEach(row=>{
+       const txt=(row.querySelector('.selected')?.textContent||'').trim().toUpperCase();
+       row.classList.toggle('tsure-row-issue', !!txt && txt!=='OK' && txt!=='N/A');
+     });
+   });
+ }
+ function photoStatus(){
+   const boxes=[...document.querySelectorAll('#photos .photo')];
+   let done=0;
+   boxes.forEach(b=>{
+     const img=b.querySelector('.preview img');
+     const yes=!!img;
+     b.classList.toggle('done',yes);
+     if(yes) done++;
+   });
+   return {done,total:boxes.length||7};
+ }
+ function vehicleChip(){
+   const reg=document.getElementById('reg')?.value.trim()||'Registration pending';
+   const model=document.getElementById('model')?.value.trim()||'Model';
+   const variant=document.getElementById('variant')?.value.trim()||'';
+   const year=document.getElementById('modelYear')?.value.trim()||'';
+   const el=document.getElementById('tsureVehicleChipText');
+   if(el) el.textContent=[reg,[model,variant].filter(Boolean).join(' '),year].filter(Boolean).join(' · ');
+ }
+ function update(){
+   updateIssueRows(); vehicleChip(); const ps=photoStatus();
+   sections.forEach((s,i)=>s.classList.toggle('tsure-active-section',i===current));
+   document.getElementById('tsureReviewSection')?.classList.toggle('tsure-active-section',current===5);
+   document.querySelectorAll('.tsure-step').forEach((b,i)=>{
+     b.classList.toggle('current',i===current);
+     b.classList.toggle('visited',visited.has(i));
+     b.classList.toggle('locked',!visited.has(i) && i>Math.max(...visited)+1);
+     const c=b.querySelector('.cnt');
+     if(c){
+       if(i<4){const n=issueCount(sections[i]); c.textContent=n?`${n} finding${n===1?'':'s'}`:'All OK';}
+       else if(i===4)c.textContent=`${ps.done}/${ps.total} photos`;
+       else c.textContent=visited.has(5)?'Checked':'Final check';
+     }
+   });
+   const p=document.getElementById('tsurePrevStep'), n=document.getElementById('tsureNextStep');
+   if(p)p.style.visibility=current===0?'hidden':'visible';
+   if(n){n.textContent=current===5?'Generate Report':'Next';n.disabled=false;}
+   if(current===5) renderReview();
+ }
+ function show(i){
+   if(i<0||i>5)return;
+   if(!visited.has(i) && i>Math.max(...visited)+1)return;
+   current=i;visited.add(i);update();
+   (i===5?document.getElementById('tsureReviewSection'):sections[i])?.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function renderReview(){
+   const box=document.getElementById('tsureReviewBox'); if(!box)return;
+   const ps=photoStatus(), allVisited=[0,1,2,3,4].every(i=>visited.has(i));
+   const counts=sections.slice(0,4).map(issueCount);
+   let exceptions=[];
+   sections.slice(0,4).forEach((sec,si)=>{
+     sec.querySelectorAll('.item').forEach(row=>{
+       const nm=row.querySelector('.item-name')?.textContent.trim();
+       const st=(row.querySelector('.selected')?.textContent||'').trim();
+       if(nm && st && st.toUpperCase()!=='OK' && st.toUpperCase()!=='N/A')
+         exceptions.push({si,nm,st});
+     });
+   });
+   const mandatory=[...document.querySelectorAll('[required]')].filter(el=>!el.value || (el.type==='file'&&!el.files?.length));
+   const ready=allVisited && mandatory.length===0;
+   box.innerHTML=`
+    <div class="tsure-review-status">
+      ${names.slice(0,4).map((n,i)=>`<div class="tsure-review-card">${n}<b class="${counts[i]?'tsure-review-bad':'tsure-review-ok'}">${counts[i]?counts[i]+' finding'+(counts[i]===1?'':'s'):'All OK'}</b></div>`).join('')}
+      <div class="tsure-review-card">Optional Photos<b class="tsure-review-ok">${ps.done}/${ps.total}</b></div>
+      <div class="tsure-review-card">Mandatory Fields<b class="${mandatory.length?'tsure-review-bad':'tsure-review-ok'}">${mandatory.length?mandatory.length+' incomplete':'Complete'}</b></div>
+    </div>
+    <h3 style="margin:8px 0">Exceptions / Findings</h3>
+    ${exceptions.length?exceptions.map(x=>`<div class="tsure-exception" data-jump="${x.si}"><b>${x.nm}</b><br><span>${x.st}</span></div>`).join(''):'<div class="note">No non-OK checklist findings recorded.</div>'}
+    <div class="tsure-ready ${ready?'yes':'no'}">${ready?'READY TO GENERATE REPORT':'REPORT NOT READY — complete all mandatory fields and inspection sections.'}</div>`;
+   box.querySelectorAll('[data-jump]').forEach(x=>x.onclick=()=>show(Number(x.dataset.jump)));
+ }
+ function saveAuto(){
+   clearTimeout(autosaveTimer);
+   autosaveTimer=setTimeout(()=>{
+     try{
+       const btn=document.getElementById('saveDraft'); if(btn)btn.click();
+       tsureStorage.setItem('tsureWizardVisited',JSON.stringify([...visited]));
+       tsureStorage.setItem('tsureWizardCurrent',String(current));
+       const s=document.getElementById('tsureSaveState');
+       if(s)s.textContent='Draft updated · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+     }catch(e){}
+   },700);
+ }
+ function setupCollapsibles(){
+   sections.slice(0,4).forEach(sec=>{
+     sec.querySelectorAll('.group-title').forEach(title=>{
+       title.classList.add('tsure-group-collapsible');
+       title.addEventListener('click',()=>{
+         title.classList.toggle('tsure-collapsed');
+         let el=title.nextElementSibling;
+         while(el && !el.classList.contains('group-title')){
+           el.classList.toggle('tsure-group-hidden',title.classList.contains('tsure-collapsed'));
+           el=el.nextElementSibling;
+         }
+       });
+     });
+   });
+ }
+ function init(){
+   sections=headings.map(secByHeading); if(sections.some(x=>!x))return;
+   sections.forEach(s=>s.classList.add('tsure-wizard-section'));
+   const chip=document.createElement('div');chip.id='tsureVehicleChip';
+   chip.innerHTML='<div class="tsure-chip-inner" id="tsureVehicleChipText">Registration pending · Model</div>';
+   sections[0].parentNode.insertBefore(chip,sections[0]);
+   const bar=document.createElement('div');bar.id='tsureWizardBar';
+   bar.innerHTML=`<div class="tsure-wizard-shell"><div class="tsure-wizard-steps">${names.map((n,i)=>`<button type="button" class="tsure-step" data-step="${i}">${i+1}. ${n}<span class="cnt"></span></button>`).join('')}</div><div style="display:flex;margin-top:7px"><span class="note">Sections unlock in sequence. All inspection sections must be opened once.</span><span id="tsureSaveState">Autosave active</span></div></div>`;
+   sections[0].parentNode.insertBefore(bar,chip);
+   const review=document.createElement('section');review.id='tsureReviewSection';review.className='card tsure-wizard-section';
+   review.innerHTML='<div class="card-h">Final Review</div><div id="tsureReviewBox"></div>';
+   sections[4].parentNode.insertBefore(review,sections[4].nextSibling);
+   const nav=document.createElement('div');nav.className='tsure-wizard-nav';
+   nav.innerHTML='<button type="button" class="btn btn-light" id="tsurePrevStep">Previous</button><button type="button" class="btn btn-red" id="tsureNextStep">Next</button>';
+   review.parentNode.insertBefore(nav,review.nextSibling);
+   bar.onclick=e=>{const b=e.target.closest('[data-step]');if(b){const i=+b.dataset.step;if(visited.has(i)||i===Math.max(...visited)+1)show(i)}};
+   document.getElementById('tsurePrevStep').onclick=()=>show(current-1);
+   document.getElementById('tsureNextStep').onclick=()=>{
+     if(current<5)show(current+1);
+     else{
+       const ps=photoStatus(), mandatory=[...document.querySelectorAll('[required]')].filter(el=>!el.value || (el.type==='file'&&!el.files?.length));
+       if(![0,1,2,3,4].every(i=>visited.has(i))||mandatory.length){
+         renderReview(); alert('Report is not ready yet. Please complete the items highlighted in Review.'); return;
+       }
+       document.getElementById('printPdf')?.click();
+     }
+   };
+   const print=document.getElementById('printPdf');
+   if(print)print.addEventListener('click',e=>{
+     const ps=photoStatus();
+     if(![0,1,2,3,4].every(i=>visited.has(i))){
+       e.preventDefault();e.stopImmediatePropagation();alert('Please open all inspection sections before generating the PDF.');show(Math.max(...visited)+1);return false;
+     }
+   },true);
+   document.addEventListener('input',()=>{vehicleChip();saveAuto()});
+   document.addEventListener('change',()=>{update();saveAuto()});
+   document.addEventListener('click',e=>{if(e.target.closest('.mark,.sealant-btn,.intFlag'))setTimeout(()=>{update();saveAuto()},20)});
+   const reset=document.getElementById('reset');
+   if(reset)reset.addEventListener('click',e=>{
+     if(!confirm('Reset inspection? All entered inspection data and photographs will be removed.')){e.preventDefault();e.stopImmediatePropagation();return false}
+     setTimeout(()=>{current=0;visited=new Set([0]);update()},50);
+   },true);
+   setupCollapsibles();update();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
+<script>
+ const TSURE_ALLOWED_IOS=["Mohsin","Sohail"];
+ const TSURE_LOGIN_USER="TSURE-FORT";
+ const TSURE_LOGIN_HASH="e60a488d078648d93818d2f6471e64b26f6bd6a981e549e680339b330d0bbf06";
+ document.addEventListener('DOMContentLoaded',()=>{
+   const a=document.getElementById('assessor');
+   if(a){a.innerHTML='<option value="">Select Assessor / IO</option>'+TSURE_ALLOWED_IOS.map(x=>'<option>'+String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</option>').join('');}
+   const gate=document.createElement('div');gate.id='tsureLoginGate';
+   gate.innerHTML='<div style="background:#fff;width:min(390px,92vw);padding:24px;border-radius:12px;border-top:5px solid #d71920;box-shadow:0 15px 50px #0005"><h2 style="margin:0 0 6px">TSURE Inspection Login</h2><p style="color:#666;font-size:13px">Authorized dealership access</p><input id="lgUser" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="User ID" style="margin:8px 0"><input id="lgPass" autocomplete="current-password" type="password" placeholder="Password" style="margin:8px 0"><button id="lgBtn" style="width:100%;margin-top:8px;background:#d71920;color:#fff;border:0;border-radius:8px;padding:12px;font-weight:800">Login</button><div id="lgErr" style="color:#d71920;font-size:12px;font-weight:700;margin-top:8px"></div></div>';
+   gate.style.cssText='position:fixed;inset:0;z-index:99999;background:#151515;display:flex;align-items:center;justify-content:center';
+   document.body.appendChild(gate);
+   const login=async()=>{const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(document.getElementById("lgPass").value));const hash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");if(document.getElementById('lgUser').value===TSURE_LOGIN_USER&&hash===TSURE_LOGIN_HASH)gate.remove();else document.getElementById('lgErr').textContent='Invalid User ID or Password';};
+   document.getElementById('lgBtn').onclick=login;
+   document.getElementById('lgPass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+ });
+ </script></body></html>
